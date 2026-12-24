@@ -43,4 +43,4 @@
 | API | [docs/api.md](docs/api.md) |
 | Сценарии проверки | [docs/acceptance.md](docs/acceptance.md) |
 
-Скриншоты работы приложения добавляются после запуска и проверки.
+[Скриншоты работы приложения и результаты тестирования](docs/screenshots/README.md).
