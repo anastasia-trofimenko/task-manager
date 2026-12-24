@@ -94,7 +94,7 @@ export default function Catalog({ session }) {
   }
 
   return <>
-    <PageHeading eyebrow="РАБОЧЕЕ ПРОСТРАНСТВО" title="Каталог задач" description="Выберите задачи и соберите рабочий план.">
+    <PageHeading title="Каталог задач">
       {session.canAddTasks && data && <button className="primary" onClick={() => setEditing({})}><Icon name="plus" /> Новый шаблон</button>}
       {member && draft && <a className="button primary" href="/draft">Черновик · {draft.items.reduce((sum, item) => sum + item.quantity, 0)} <Icon name="arrow" /></a>}
     </PageHeading>

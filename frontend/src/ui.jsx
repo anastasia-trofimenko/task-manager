@@ -24,8 +24,13 @@ export function Priority({ value }) {
   return <span className="priority-pill" data-priority={value}>{value}</span>;
 }
 
-export function PageHeading({ eyebrow, title, description, children }) {
-  return <div className="page-heading"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="muted">{description}</p></div>{children}</div>;
+export function PageHeading({ title, children }) {
+  return (
+    <div className="page-heading">
+      <h1>{title}</h1>
+      {children}
+    </div>
+  );
 }
 
 export function Empty({ title, children }) {

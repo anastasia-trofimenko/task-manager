@@ -23,7 +23,7 @@ export default function Draft({ session }) {
     finally { setPending(false); }
   }
   return <>
-    <PageHeading eyebrow="ПЛАНИРОВАНИЕ" title="Черновик плана" description="Настройте количество задач, оцените нагрузку и назначьте срок."><a className="button secondary" href="/">К каталогу</a></PageHeading>
+    <PageHeading title="Черновик плана"><a className="button secondary" href="/">К каталогу</a></PageHeading>
     <Alert>{error}</Alert>
     {!draft && !error && <p>Загрузка черновика…</p>}
     {planId && <div className="success-panel" role="status"><Icon name="check" /><div><h2>План № {planId} опубликован</h2><p>Теперь отслеживайте его в истории.</p><a className="button primary" href="/plans">Мои планы</a></div></div>}

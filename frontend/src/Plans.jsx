@@ -67,7 +67,7 @@ export default function Plans({ session, staff = false }) {
   }
 
   return <>
-    <PageHeading eyebrow={staff ? "УПРАВЛЕНИЕ" : "ЛИЧНОЕ ПРОСТРАНСТВО"} title={staff ? "Все планы" : "Мои планы"} description={staff ? "Управляйте исполнителями и статусами." : "Следите за сроками и ходом выполнения."}>{!staff && <a href="/" className="button primary"><Icon name="plus" /> Новый план</a>}</PageHeading>
+    <PageHeading title={staff ? "Все планы" : "Мои планы"}>{!staff && <a href="/" className="button primary"><Icon name="plus" /> Новый план</a>}</PageHeading>
     <Alert>{error}</Alert>
     {!data && !error && <p>Загрузка планов…</p>}
     {data && <>
