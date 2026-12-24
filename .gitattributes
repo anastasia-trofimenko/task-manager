@@ -8,5 +8,6 @@
 *.md text eol=lf
 *.csv text eol=lf
 *.yml text eol=lf
+*.txt text eol=lf
 *.svg text eol=lf
 *.jpg binary
