@@ -21,6 +21,7 @@ def open_page(browser):
     context = browser.new_context(viewport={"width": 1366, "height": 850}, timezone_id="Europe/Moscow")
     page = context.new_page()
     page.set_default_timeout(12000)
+    expect.set_options(timeout=12000)
     page.on("dialog", lambda dialog: dialog.accept())
     return page
 
@@ -115,10 +116,15 @@ with sync_playwright() as playwright:
     page.goto(SITE + "/register")
     page.locator('input[name="username"]').fill("practice-user")
     shot(page, "09-registration")
-    page.locator('input[name="password1"]').fill("Practice-user-813!")
-    page.locator('input[name="password2"]').fill("Practice-user-813!")
+    page.locator('input[name="password1"]').fill("V3rify!Local-286")
+    page.locator('input[name="password2"]').fill("V3rify!Local-286")
     page.get_by_role("button", name="Зарегистрироваться").click()
-    expect(page.locator(".account strong")).to_have_text("practice-user")
+    try:
+        expect(page.locator(".account strong")).to_have_text("practice-user")
+    except AssertionError:
+        shot(page, "registration-failure")
+        print(page.locator("main").inner_text(), flush=True)
+        raise
     logout(page)
 
     page.goto(SITE + "/login")
