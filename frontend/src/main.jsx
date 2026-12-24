@@ -4,7 +4,7 @@ import { apiRequest } from "./api";
 import Catalog from "./Catalog";
 import Draft from "./Draft";
 import Plans from "./Plans";
-import { Alert, Icon } from "./ui";
+import { Alert } from "./ui";
 import "./style.css";
 
 const titles = {
@@ -66,16 +66,16 @@ function Auth({ register, onSubmit, pending, error }) {
 }
 
 function Sidebar({ session, page, pending, onLogout }) {
-  const nav = [{ path: "/", icon: "catalog", title: "Каталог задач" }];
+  const nav = [{ path: "/", title: "Каталог задач" }];
 
   if (session?.username && !session.isStaff) {
     nav.push(
-      { path: "/draft", icon: "draft", title: "Черновик" },
-      { path: "/plans", icon: "plans", title: "Мои планы" },
+      { path: "/draft", title: "Черновик" },
+      { path: "/plans", title: "Мои планы" },
     );
   }
   if (session?.canViewPlans) {
-    nav.push({ path: "/admin", icon: "plans", title: "Все планы" });
+    nav.push({ path: "/admin", title: "Все планы" });
   }
 
   const role = session?.isStaff
@@ -85,7 +85,6 @@ function Sidebar({ session, page, pending, onLogout }) {
   return (
     <aside className="sidebar">
       <a className="brand" href="/">
-        <span className="brand-icon"><Icon name="check" /></span>
         <span>Менеджер задач</span>
       </a>
       <nav aria-label="Основное меню">
@@ -96,7 +95,6 @@ function Sidebar({ session, page, pending, onLogout }) {
             href={item.path}
             key={item.path}
           >
-            <Icon name={item.icon} />
             {item.title}
           </a>
         ))}
@@ -105,11 +103,10 @@ function Sidebar({ session, page, pending, onLogout }) {
         {session?.username ? (
           <>
             <div className="account">
-              <span className="avatar">{session.username[0].toUpperCase()}</span>
               <div><strong>{session.username}</strong><small>{role}</small></div>
             </div>
             <button className="nav-link logout" disabled={pending} onClick={onLogout}>
-              <Icon name="logout" /> Выйти
+              Выйти
             </button>
           </>
         ) : (

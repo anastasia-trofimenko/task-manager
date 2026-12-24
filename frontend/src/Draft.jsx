@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { apiRequest, formatMinutes, today } from "./api";
-import { Alert, Empty, Icon, PageHeading } from "./ui";
+import { Alert, PageHeading } from "./ui";
 
 export default function Draft({ session }) {
   const [draft, setDraft] = useState(null);
@@ -10,40 +10,98 @@ export default function Draft({ session }) {
   const [planId, setPlanId] = useState(null);
 
   useEffect(() => {
-    apiRequest("/api/draft/", "GET", session.csrfToken).then(setDraft).catch(error => setError(error.message));
+    apiRequest("/api/draft/", "GET", session.csrfToken)
+      .then(setDraft)
+      .catch(error => setError(error.message));
   }, [session.csrfToken]);
 
   async function update(url, method, body) {
-    setPending(true); setError("");
+    setPending(true);
+    setError("");
+
     try {
       const data = await apiRequest(url, method, session.csrfToken, body);
-      if (data.plan_id) { setPlanId(data.plan_id); setDraft({items: [], total: 0}); }
-      else setDraft(data);
-    } catch (error) { setError(error.message); }
-    finally { setPending(false); }
+      if (data.plan_id) {
+        setPlanId(data.plan_id);
+        setDraft({ items: [], total: 0 });
+      } else {
+        setDraft(data);
+      }
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setPending(false);
+    }
   }
-  return <>
-    <PageHeading title="Черновик плана"><a className="button secondary" href="/">К каталогу</a></PageHeading>
-    <Alert>{error}</Alert>
-    {!draft && !error && <p>Загрузка черновика…</p>}
-    {planId && <div className="success-panel" role="status"><Icon name="check" /><div><h2>План № {planId} опубликован</h2><p>Теперь отслеживайте его в истории.</p><a className="button primary" href="/plans">Мои планы</a></div></div>}
-    {draft && !draft.items.length && !planId && <Empty title="Черновик пока пуст"><p>Добавьте подходящие шаблоны задач.</p><a className="button primary" href="/">Открыть каталог</a></Empty>}
-    {draft?.items.length > 0 && <div className="draft-layout">
-      <section className="surface draft-items"><h2>Состав плана <span className="muted">· {draft.items.length}</span></h2>
-        {draft.items.map(item => <div className="draft-row" key={item.id}>
-          <div><strong>{item.title}</strong><small className="muted">{formatMinutes(item.minutes)} за задачу · доступно {item.available}</small></div>
-          <div className="quantity"><button disabled={pending || item.quantity === 1} aria-label={"Уменьшить: " + item.title} onClick={() => update(`/api/draft/${item.id}/`, "PATCH", {quantity: item.quantity - 1})}>−</button><strong>{item.quantity}</strong><button disabled={pending || item.quantity >= item.available} aria-label={"Увеличить: " + item.title} onClick={() => update(`/api/draft/${item.id}/`, "PATCH", {quantity: item.quantity + 1})}>+</button></div>
-          <strong>{formatMinutes(item.amount)}</strong>
-          <button className="danger-text text-button" disabled={pending} onClick={() => { if (window.confirm(`Удалить «${item.title}» из черновика?`)) update(`/api/draft/${item.id}/`, "DELETE"); }}>Удалить</button>
-        </div>)}
-      </section>
-      <form className="surface summary" onSubmit={event => { event.preventDefault(); update("/api/plans/", "POST", {due_date: dueDate}); }}>
-        <p className="eyebrow">ОБЩАЯ НАГРУЗКА</p><div className="big-number">{formatMinutes(draft.total)}</div>
-        <p className="muted">{draft.items.reduce((sum, item) => sum + item.quantity, 0)} назначений</p>
-        <label>Срок выполнения<input type="date" min={today()} value={dueDate} required onChange={e => setDueDate(e.target.value)} /></label>
-        <button className="primary" disabled={pending}>{pending ? "Сохранение…" : "Опубликовать план"}</button>
-        <p className="muted small">После публикации назначения резервируются, а черновик очищается.</p>
-      </form>
-    </div>}
-  </>;
+
+  function changeQuantity(item, step) {
+    update(`/api/draft/${item.id}/`, "PATCH", { quantity: item.quantity + step });
+  }
+
+  function removeItem(item) {
+    if (window.confirm(`Удалить «${item.title}» из черновика?`)) {
+      update(`/api/draft/${item.id}/`, "DELETE");
+    }
+  }
+
+  function publish(event) {
+    event.preventDefault();
+    if (window.confirm("Опубликовать план?")) {
+      update("/api/plans/", "POST", { due_date: dueDate });
+    }
+  }
+
+  return (
+    <>
+      <PageHeading title="Черновик плана">
+        <a href="/">К каталогу</a>
+      </PageHeading>
+      <Alert>{error}</Alert>
+      {!draft && !error && <p>Загрузка...</p>}
+      {planId && (
+        <p className="success" role="status">
+          План № {planId} опубликован. <a href="/plans">Мои планы</a>
+        </p>
+      )}
+      {draft && !draft.items.length && !planId && <p>Черновик пуст.</p>}
+      {draft?.items.length > 0 && (
+        <>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Задача</th><th>Время</th><th>Количество</th><th>Всего</th><th /></tr>
+              </thead>
+              <tbody>
+                {draft.items.map(item => (
+                  <tr key={item.id}>
+                    <td><strong>{item.title}</strong><small>Доступно: {item.available}</small></td>
+                    <td>{formatMinutes(item.minutes)}</td>
+                    <td>
+                      <div className="quantity">
+                        <button disabled={pending || item.quantity === 1} onClick={() => changeQuantity(item, -1)} aria-label="Уменьшить количество">−</button>
+                        <span>{item.quantity}</span>
+                        <button disabled={pending || item.quantity >= item.available} onClick={() => changeQuantity(item, 1)} aria-label="Увеличить количество">+</button>
+                      </div>
+                    </td>
+                    <td>{formatMinutes(item.amount)}</td>
+                    <td><button disabled={pending} onClick={() => removeItem(item)}>Удалить</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <form className="checkout" onSubmit={publish}>
+            <strong>Общая нагрузка: {formatMinutes(draft.total)}</strong>
+            <label>
+              Срок выполнения
+              <input type="date" min={today()} value={dueDate} required onChange={event => setDueDate(event.target.value)} />
+            </label>
+            <button className="primary" disabled={pending}>
+              {pending ? "Сохранение..." : "Опубликовать план"}
+            </button>
+          </form>
+        </>
+      )}
+    </>
+  );
 }
