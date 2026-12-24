@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from playwright.sync_api import expect, sync_playwright
 
 OUT = Path("docs/screenshots")
+page_errors = []
 SITE = "http://127.0.0.1:5173"
 PASSWORD = "12345678zZ"
 DUE = (datetime.now(ZoneInfo('Europe/Moscow')).date() + timedelta(days=2)).isoformat()
@@ -22,6 +23,7 @@ def open_page(browser):
     context = browser.new_context(viewport={"width": 1366, "height": 850}, timezone_id="Europe/Moscow")
     page = context.new_page()
     page.set_default_timeout(12000)
+    page.on("pageerror", lambda error: page_errors.append(str(error)))
     expect.set_options(timeout=12000)
     page.on("dialog", lambda dialog: dialog.accept())
     return page
@@ -228,4 +230,25 @@ with sync_playwright() as playwright:
     page.goto("http://127.0.0.1:8000/api/tasks/")
     expect(page.get_by_text("DEV-01", exact=False).first).to_be_visible()
     shot(page, "28-api")
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    catalog(page)
+    table = page.locator("table.catalog")
+    expect(table).to_be_visible()
+    scrollable = table.evaluate("(element) => element.scrollWidth > element.parentElement.clientWidth")
+    assert scrollable, "Каталог должен прокручиваться по горизонтали на узком экране"
+
+    add_button = page.get_by_role("button", name="Добавить задачу")
+    add_button.focus()
+    page.keyboard.press("Enter")
+    dialog = page.get_by_role("dialog")
+    expect(dialog).to_be_visible()
+    bounds = dialog.bounding_box()
+    assert bounds and bounds["x"] >= 0 and bounds["x"] + bounds["width"] <= 390
+    page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
+    print("Mobile layout and keyboard navigation: OK", flush=True)
+
     browser.close()
+    if page_errors:
+        raise AssertionError("JavaScript errors:\\n" + "\\n".join(page_errors))
