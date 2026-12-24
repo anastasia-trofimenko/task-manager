@@ -1,0 +1,21 @@
+14 objects imported automatically (use -v 2 for details).
+
+auth_group
+auth_group_permissions
+auth_permission
+auth_user
+auth_user_groups
+auth_user_user_permissions
+django_admin_log
+django_content_type
+django_migrations
+django_session
+tasks_category
+tasks_draft
+tasks_draftitem
+tasks_plan
+tasks_planitem
+tasks_project
+tasks_tasktemplate
+tasks_team
+Templates: 9 Plans: 6 Items: 12
