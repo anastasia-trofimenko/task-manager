@@ -104,14 +104,19 @@ class TaskAPITests(APITestCase):
         self.assert_available(3)
 
     def test_other_user_cannot_access(self):
-        item_id = self.add()
         plan_id = self.publish()
+        self.assert_available(1)
         another_item_id = self.add()
         self.client.force_authenticate(user=self.other)
         self.assertEqual(self.client.get('/api/plans/my/').json()['plans'], [])
         self.assertEqual(self.client.delete(f'/api/draft/{another_item_id}/').status_code, 404)
         self.assertEqual(self.client.post(f'/api/plans/{plan_id}/cancel/').status_code, 404)
         self.assertEqual(self.client.get('/api/plans/manage/').status_code, 403)
+        self.assertEqual(self.client.get('/api/draft/').json()['items'], [])
+        self.client.force_authenticate(user=self.user)
+        self.assertEqual(self.client.get('/api/draft/').json()['items'][0]['id'], another_item_id)
+        self.assertEqual(Plan.objects.get(pk=plan_id).status, Plan.Status.NEW)
+        self.assert_available(1)
 
     def test_completed_cannot_cancel(self):
         plan_id = self.publish()
