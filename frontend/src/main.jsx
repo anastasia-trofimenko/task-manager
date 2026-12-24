@@ -155,7 +155,6 @@ function App() {
   }, []);
 
   useEffect(() => {
-    document.title = (titles[page] || titles["/"]) + " — Менеджер задач";
     if (!session) return;
 
     const invalidPage = !Object.hasOwn(titles, page);

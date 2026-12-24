@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.contrib.auth.models import User
 from django.core.management import call_command
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
@@ -149,6 +149,14 @@ class TaskAPITests(APITestCase):
         Plan.objects.filter(pk=plan_id).update(status=Plan.Status.COMPLETED)
         self.assertEqual(self.client.post(f'/api/plans/{plan_id}/cancel/').status_code, 400)
         self.assert_available(1)
+
+    @override_settings(DEBUG=True)
+    def test_demo_accounts(self):
+        call_command('setup_staff', '--demo', verbosity=0)
+        for username in ('admin', 'manager', 'alina', 'ivan'):
+            user = User.objects.get(username=username)
+            self.assertTrue(user.check_password('12345678zZ'))
+            self.assertEqual(user.is_staff, username in ('admin', 'manager'))
 
     def test_staff_permissions(self):
         plan_id = self.publish()

@@ -10,7 +10,7 @@ cd task-manager
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
 .\.venv\Scripts\python.exe backend/manage.py migrate
-.\.venv\Scripts\python.exe backend/manage.py setup_staff
+.\.venv\Scripts\python.exe backend/manage.py setup_staff --demo
 npm.cmd --prefix frontend ci
 ```
 
@@ -18,23 +18,24 @@ npm.cmd --prefix frontend ci
 
 ## 2. Учётные записи
 
-Задайте любые собственные пароли (не менее 8 символов, не слишком простые):
+Команда `setup_staff --demo` устанавливает пароль для всех четырёх учебных аккаунтов.
+
+| Логин | Пароль | Роль |
+|---|---|---|
+| admin | 12345678zZ | Администратор |
+| manager | 12345678zZ | Менеджер |
+| alina | 12345678zZ | Исполнитель |
+| ivan | 12345678zZ | Исполнитель |
+
+У alina и ivan есть импортированные планы. Можно зарегистрировать и нового пользователя.
+
+Если проект уже был запущен раньше, достаточно повторить команду:
 
 ```powershell
-.\.venv\Scripts\python.exe backend/manage.py changepassword admin
-.\.venv\Scripts\python.exe backend/manage.py changepassword manager
-.\.venv\Scripts\python.exe backend/manage.py changepassword alina
-.\.venv\Scripts\python.exe backend/manage.py changepassword ivan
+.\.venv\Scripts\python.exe backend/manage.py setup_staff --demo
 ```
 
-| Логин | Возможности |
-|---|---|
-| admin | Каталог, добавление и изменение шаблонов, все планы, смена статуса, исполнителя и дат |
-| manager | Просмотр всех планов, изменение статуса |
-| alina | Каталог, черновик, собственные планы (есть импортированная история) |
-| ivan | Каталог, черновик, собственные планы (есть импортированная история) |
-
-Также можно зарегистрировать обычного пользователя на сайте. Пароли и локальная БД в Git не хранятся.
+Команда меняет только пароли этих четырёх аккаунтов и настраивает права сотрудников. Планы и каталог сохраняются. Пароль предназначен только для локальной учебной базы, не для публичного сервера. Для самостоятельного назначения другого пароля используется changepassword.
 
 ## 3. Запустить серверы
 
