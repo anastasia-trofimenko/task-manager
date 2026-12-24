@@ -10,6 +10,7 @@ admin.site.site_title = 'Менеджер задач'
 
 @admin.register(Team, Category, Project)
 class DirectoryAdmin(admin.ModelAdmin):
+    list_display = ('name',)
     ordering = ('name',)
     search_fields = ('name',)
 

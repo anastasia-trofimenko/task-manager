@@ -1,14 +1,15 @@
 import csv
 import html
-from datetime import date, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from playwright.sync_api import expect, sync_playwright
 
 OUT = Path("docs/screenshots")
 SITE = "http://127.0.0.1:5173"
 PASSWORD = "12345678zZ"
-DUE = (date.today() + timedelta(days=2)).isoformat()
+DUE = (datetime.now(ZoneInfo('Europe/Moscow')).date() + timedelta(days=2)).isoformat()
 OUT.mkdir(parents=True, exist_ok=True)
 
 

@@ -7,6 +7,12 @@ on:
     paths:
       - '.github/workflows/screenshots.yml'
       - '.github/scripts/screenshots.py'
+      - 'frontend/src/**'
+      - 'backend/tasks/**'
+      - 'backend/config/**'
+      - 'source_tasks.csv'
+      - 'frontend/package.json'
+      - 'frontend/package-lock.json'
 
 permissions:
   contents: read

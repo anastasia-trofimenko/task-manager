@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { apiRequest, formatMinutes, today } from "./api";
+import { apiRequest, formatMinutes } from "./api";
 import { Alert, PageHeading } from "./ui";
 
 export default function Draft({ session }) {
   const [draft, setDraft] = useState(null);
-  const [dueDate, setDueDate] = useState(today);
+  const [dueDate, setDueDate] = useState(session.today);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [planId, setPlanId] = useState(null);
@@ -94,7 +94,7 @@ export default function Draft({ session }) {
             <strong>Общая нагрузка: {formatMinutes(draft.total)}</strong>
             <label>
               Срок выполнения
-              <input type="date" min={today()} value={dueDate} required onChange={event => setDueDate(event.target.value)} />
+              <input type="date" min={session.today} value={dueDate} required onChange={event => setDueDate(event.target.value)} />
             </label>
             <button className="primary" disabled={pending}>
               {pending ? "Сохранение..." : "Опубликовать план"}
