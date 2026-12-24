@@ -3,20 +3,31 @@ import { apiRequest, formatMinutes } from "./api";
 import { Alert, Modal, PageHeading } from "./ui";
 
 function DirectoryField({ name, label, value, options }) {
+  const [selected, setSelected] = useState(value || "");
+  const adding = selected === "__new__";
+
   return (
-    <label>
-      {label}
-      <input
-        name={name}
-        defaultValue={value || ""}
-        list={name + "-list"}
-        maxLength={name === "category" ? 80 : 150}
-        required
-      />
-      <datalist id={name + "-list"}>
-        {options.map(option => <option key={option} value={option} />)}
-      </datalist>
-    </label>
+    <div className="directory-field">
+      <label>
+        {label}
+        <select
+          name={adding ? undefined : name}
+          value={selected}
+          onChange={event => setSelected(event.target.value)}
+          required
+        >
+          <option value="" disabled>Выберите значение</option>
+          {options.map(option => <option key={option} value={option}>{option}</option>)}
+          <option value="__new__">Добавить новое...</option>
+        </select>
+      </label>
+      {adding && (
+        <label>
+          Новое значение
+          <input name={name} maxLength={name === "category" ? 80 : 150} required />
+        </label>
+      )}
+    </div>
   );
 }
 

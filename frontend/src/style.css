@@ -344,6 +344,12 @@ dialog form, .auth form {
   gap: 13px;
 }
 
+.directory-field {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
