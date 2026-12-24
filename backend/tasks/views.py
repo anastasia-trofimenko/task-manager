@@ -34,6 +34,7 @@ def session_info(request):
         'canEditPlans': user.is_staff and user.has_perm('tasks.change_plan'),
         'canChangeStatus': user.is_staff and user.has_perm('tasks.change_plan_status'),
         'csrfToken': get_token(request),
+        'today': timezone.localdate().isoformat(),
     })
 
 
@@ -113,6 +114,7 @@ def task_list(request):
         return Response({'detail': 'Неизвестная сортировка.'}, status=400)
     tasks = TaskTemplate.objects.select_related('team', 'category', 'project')
     if search:
+        # SQLite's LIKE does not handle case-insensitive Cyrillic reliably.
         pattern = re.escape(search)
         tasks = tasks.filter(Q(title__iregex=pattern) | Q(team__name__iregex=pattern) | Q(code__iregex=pattern))
     if category:

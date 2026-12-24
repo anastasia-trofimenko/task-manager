@@ -34,7 +34,3 @@ export function formatDate(value) {
   return value.split("-").reverse().join(".");
 }
 
-export function today() {
-  const date = new Date();
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
-}
