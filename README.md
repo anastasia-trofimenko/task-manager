@@ -68,4 +68,3 @@ Django запускает тесты в отдельной базе. Прило�
 - [Блок-схемы](docs/flowcharts.md)
 - [REST API](docs/api.md)
 - [Сценарии приёмки и список необходимых скриншотов](docs/acceptance.md)
-- [Редактируемые диаграммы draw.io](docs/drawio/README.md)
