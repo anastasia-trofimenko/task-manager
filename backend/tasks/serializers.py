@@ -1,3 +1,4 @@
+from django.contrib.auth.models import User
 from rest_framework import serializers
 
 from .models import Category, Plan, PlanItem, Project, TaskTemplate, Team
@@ -32,6 +33,7 @@ class PlanItemSerializer(serializers.ModelSerializer):
 
 
 class PlanSerializer(serializers.ModelSerializer):
+    user = serializers.PrimaryKeyRelatedField(queryset=User.objects.filter(is_staff=False))
     username = serializers.CharField(source='user.username', read_only=True)
     items = PlanItemSerializer(many=True, read_only=True)
     total = serializers.SerializerMethodField()

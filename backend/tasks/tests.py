@@ -54,9 +54,29 @@ class TaskAPITests(APITestCase):
         self.assertTrue(TaskTemplate.objects.filter(code='DEV-01').exists())
 
     def test_search_filter_sort(self):
-        response = self.client.get('/api/tasks/', {'search': 'проверка ОТЧЁТА', 'category': self.task.category.name, 'ordering': '-minutes'})
+        longer = TaskTemplate.objects.create(
+            code='TEST-2', title='Проверка отчёта за месяц',
+            team=self.task.team, category=self.task.category,
+            project=self.task.project, minutes=60, available=1,
+        )
+        params = {
+            'search': 'проверка ОТЧЁТА',
+            'category': self.task.category.name,
+            'ordering': '-minutes',
+        }
+        response = self.client.get('/api/tasks/', params)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual([item['id'] for item in response.json()['tasks']], [self.task.pk])
+        self.assertEqual(
+            [item['id'] for item in response.json()['tasks']],
+            [longer.pk, self.task.pk],
+        )
+        params['ordering'] = 'minutes'
+        response = self.client.get('/api/tasks/', params)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [item['id'] for item in response.json()['tasks']],
+            [self.task.pk, longer.pk],
+        )
 
     def test_register_login_logout(self):
         self.client.force_authenticate(user=None)
@@ -68,6 +88,12 @@ class TaskAPITests(APITestCase):
         self.assertEqual(self.client.get('/api/session/').json()['username'], '')
         self.assertEqual(self.client.post('/api/login/', {'username': 'new-member', 'password': 'wrong'}, format='json').status_code, 400)
         self.assertEqual(self.client.post('/api/login/', {'username': 'new-member', 'password': password}, format='json').status_code, 200)
+        self.client.post('/api/logout/')
+        duplicate = self.client.post('/api/register/', {
+            'username': 'new-member', 'password1': password, 'password2': password,
+        }, format='json')
+        self.assertEqual(duplicate.status_code, 400)
+        self.assertEqual(User.objects.filter(username='new-member').count(), 1)
 
     def test_publish_and_snapshot(self):
         plan_id = self.publish()
@@ -135,8 +161,11 @@ class TaskAPITests(APITestCase):
         self.assertEqual(self.client.patch(url, {'status': Plan.Status.CANCELLED}, format='json').status_code, 200)
         self.assert_available(3)
         self.assertEqual(self.client.patch(url, {'status': Plan.Status.NEW}, format='json').status_code, 400)
-        self.client.force_authenticate(user=User.objects.get(username='admin'))
+        admin = User.objects.get(username='admin')
+        self.client.force_authenticate(user=admin)
+        self.assertEqual(self.client.patch(url, {'user': admin.pk}, format='json').status_code, 400)
         self.assertEqual(self.client.patch(url, {'user': self.other.pk}, format='json').status_code, 200)
+        self.assertEqual(Plan.objects.get(pk=plan_id).user_id, self.other.pk)
         data = {'code': 'TEST-2', 'title': 'Шаблон', 'description': '', 'team': 'Новая команда',
                 'category': 'Новая категория', 'project': 'Новый проект', 'priority': 'Средний',
                 'minutes': 45, 'available': 2}

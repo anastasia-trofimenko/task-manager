@@ -12,7 +12,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 from rest_framework import serializers
-from rest_framework.decorators import api_view, permission_classes, renderer_classes, authentication_classes
+from rest_framework.decorators import api_view, permission_classes, renderer_classes
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.renderers import JSONRenderer
@@ -30,7 +30,7 @@ def session_info(request):
         'isStaff': user.is_staff,
         'canAddTasks': user.is_staff and user.has_perm('tasks.add_tasktemplate'),
         'canEditTasks': user.is_staff and user.has_perm('tasks.change_tasktemplate'),
-        'canViewPlans': user.is_staff and user.has_perm('tasks.view_plan'),
+        'canViewPlans': user.is_staff and user.has_perms(['tasks.view_plan', 'tasks.view_planitem']),
         'canEditPlans': user.is_staff and user.has_perm('tasks.change_plan'),
         'canChangeStatus': user.is_staff and user.has_perm('tasks.change_plan_status'),
         'csrfToken': get_token(request),
