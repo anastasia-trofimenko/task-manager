@@ -1,70 +1,33 @@
 # Менеджер задач
 
-Учебное веб-приложение для формирования рабочих планов из шаблонов задач. React, Vite, Django REST Framework, SQLite. Отдельный интерфейс сотрудника, менеджера и администратора.
+Учебный проект по практике. Приложение предназначено для составления рабочих планов из каталога типовых задач.
 
-## Возможности
+## Что умеет приложение
 
-- Каталог шаблонов: поиск по названию, коду и команде, фильтры, сортировка по названию и трудоёмкости.
-- Регистрация, вход, выход, личный черновик с изменением количества, подтверждением удаления и общей нагрузкой.
-- Публикация плана со сроком, проверка доступности, сохранение истории; отмена нового плана освобождает назначения ровно один раз.
-- Менеджер видит все планы и изменяет только статус; администратор редактирует также исполнителя, даты, шаблоны и справочники.
-- Миграция импортирует девять шаблонов и шесть демонстрационных планов из source_tasks.csv; 12 автоматических тестов.
-
-## Первый запуск (Windows PowerShell)
-
-Из папки проекта. Требуется Python 3.14 и Node.js 24 (как в исходном учебном проекте).
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
-.\.venv\Scripts\python.exe backend\manage.py migrate
-.\.venv\Scripts\python.exe backend\manage.py setup_staff
-npm.cmd --prefix frontend ci
-```
-
-Задайте собственные пароли сотрудникам и демонстрационным исполнителям. Пароли не хранятся в репозитории:
-
-```powershell
-.\.venv\Scripts\python.exe backend\manage.py changepassword admin
-.\.venv\Scripts\python.exe backend\manage.py changepassword manager
-.\.venv\Scripts\python.exe backend\manage.py changepassword alina
-.\.venv\Scripts\python.exe backend\manage.py changepassword ivan
-```
-
-Импортированные пользователи alina и ivan могут сразу видеть свои старые планы после назначения пароля. Также можно зарегистрировать нового пользователя через сайт. Повторно запускать импорт не требуется.
+- Поиск задач, фильтрация по категории и приоритету, сортировка по названию и времени.
+- Регистрация, вход, личный черновик с изменением количества и расчётом времени.
+- Публикация плана со сроком, просмотр истории, отмена нового плана.
+- Управление планами и каталогом с разделением прав администратора и менеджера.
 
 ## Запуск
 
-Первый терминал:
+[Подробная инструкция для проверки проекта](START.md): установка, создание базы, пароли, запуск двух серверов и тестирование.
 
-```powershell
-.\.venv\Scripts\python.exe backend\manage.py runserver
-```
+Стек: React, Vite, Django, Django REST Framework, SQLite. При первом запуске миграции создают 9 основных таблиц и импортируют 6 планов из CSV. Локальная база и секретный ключ не включены в репозиторий.
 
-Второй терминал:
+## Материалы практики
 
-```powershell
-npm.cmd --prefix frontend run dev -- --host 127.0.0.1 --strictPort
-```
+| Материал | Файл |
+|---|---|
+| Техническое задание | [requirements.md](requirements.md) |
+| Исходная ненормализованная таблица | [source_tasks.csv](source_tasks.csv) |
+| Описание нормализации и соответствия этапам практики | [docs/practice.md](docs/practice.md) |
+| Миграция структуры | [0001_initial.py](backend/tasks/migrations/0001_initial.py) |
+| Миграция исходных данных | [0002_import_plans.py](backend/tasks/migrations/0002_import_plans.py) |
+| ER-диаграмма | [docs/er-diagram.md](docs/er-diagram.md) |
+| Блок-схемы | [docs/flowcharts.md](docs/flowcharts.md) |
+| Тесты | [backend/tasks/tests.py](backend/tasks/tests.py) |
+| API | [docs/api.md](docs/api.md) |
+| Сценарии проверки | [docs/acceptance.md](docs/acceptance.md) |
 
-Откройте http://127.0.0.1:5173/. Vite проксирует /api на Django. Стандартная Django-админка доступна на http://127.0.0.1:8000/admin/.
-
-## Проверки
-
-```powershell
-.\.venv\Scripts\python.exe backend\manage.py check
-.\.venv\Scripts\python.exe backend\manage.py makemigrations --check --dry-run
-.\.venv\Scripts\python.exe backend\manage.py test tasks
-npm.cmd --prefix frontend run build
-```
-
-Django запускает тесты в отдельной базе. Приложение рассчитано на локальную учебную разработку; для публикации нужно отдельно настроить DEBUG, ALLOWED_HOSTS, HTTPS, управление секретами и статические файлы.
-
-## Документация
-
-- [Техническое задание](requirements.md)
-- [Исходные данные](source_tasks.csv)
-- [ER-диаграмма](docs/er-diagram.drawio.svg) · [Описание модели](docs/er-diagram.md)
-- [Блок-схемы с изображениями](docs/flowcharts.md)
-- [REST API](docs/api.md)
-- [Сценарии приёмки и список необходимых скриншотов](docs/acceptance.md)
+Скриншоты работы приложения добавляются после запуска и проверки.
