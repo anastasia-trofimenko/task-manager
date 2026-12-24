@@ -12,13 +12,6 @@ on:
       - 'source_tasks.csv'
       - 'frontend/package.json'
       - 'frontend/package-lock.json'
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-      - uses: actions/setup-node@v4
-      - run: |
-      - run: |
-      - run: |
-      - name: Сохранить скриншоты
   push:
     branches: [main]
     paths:
@@ -53,7 +46,7 @@ jobs:
           python backend/manage.py migrate 2>&1 | tee docs/screenshots/migrations.txt
           python backend/manage.py setup_staff --demo
           python backend/manage.py test tasks 2>&1 | tee docs/screenshots/tests.txt
-          python backend/manage.py shell -c "from django.db import connection; from tasks.models import TaskTemplate, Plan, PlanItem; print('\n'.join(connection.introspection.table_names())); print('Templates:', TaskTemplate.objects.count(), 'Plans:', Plan.objects.count(), 'Items:', PlanItem.objects.count())" 2>&1 | tee docs/screenshots/database.txt
+          python backend/manage.py shell -c "from django.db import connection; from tasks.models import TaskTemplate, Plan, PlanItem; print('\\n'.join(connection.introspection.table_names())); print('Templates:', TaskTemplate.objects.count(), 'Plans:', Plan.objects.count(), 'Items:', PlanItem.objects.count())" 2>&1 | tee docs/screenshots/database.txt
           npm --prefix frontend ci
       - run: |
           python -m pip install playwright
