@@ -1,6 +1,9 @@
 # Блок-схемы
 
 ## Вход
+
+![Авторизация пользователя](flowcharts/01-login.drawio.svg)
+
 ```mermaid
 flowchart TD
     A[Ввод логина и пароля] --> B{Данные верны?}
@@ -12,6 +15,9 @@ flowchart TD
 ```
 
 ## Добавление и редактирование шаблона
+
+![Обновление данных шаблона задачи](flowcharts/02-update-task.drawio.svg)
+
 ```mermaid
 flowchart TD
     A[Отправка формы] --> B{Есть право?}
@@ -24,6 +30,9 @@ flowchart TD
 ```
 
 ## Добавление в черновик
+
+![Добавление задачи в черновик](flowcharts/03-add-to-draft.drawio.svg)
+
 ```mermaid
 flowchart TD
     A[Выбран шаблон] --> B{Пользователь авторизован?}
@@ -35,6 +44,9 @@ flowchart TD
 ```
 
 ## Публикация
+
+![Публикация рабочего плана](flowcharts/04-publish-plan.drawio.svg)
+
 ```mermaid
 flowchart TD
     A[Отправить срок] --> B[Начать транзакцию]
@@ -49,6 +61,9 @@ flowchart TD
 ```
 
 ## Отмена
+
+![Отмена рабочего плана](flowcharts/05-cancel-plan.drawio.svg)
+
 ```mermaid
 flowchart TD
     A[Подтвердить отмену] --> B{Владелец или сотрудник с правом?}

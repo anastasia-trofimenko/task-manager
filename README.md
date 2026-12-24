@@ -64,7 +64,7 @@ Django запускает тесты в отдельной базе. Прило�
 
 - [Техническое задание](requirements.md)
 - [Исходные данные](source_tasks.csv)
-- [ER-диаграмма](docs/er-diagram.md)
-- [Блок-схемы](docs/flowcharts.md)
+- [ER-диаграмма](docs/er-diagram.drawio.svg) · [Описание модели](docs/er-diagram.md)
+- [Блок-схемы с изображениями](docs/flowcharts.md)
 - [REST API](docs/api.md)
 - [Сценарии приёмки и список необходимых скриншотов](docs/acceptance.md)

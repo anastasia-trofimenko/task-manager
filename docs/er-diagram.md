@@ -1,5 +1,9 @@
 # ER-диаграмма
 
+![ER-диаграмма](er-diagram.drawio.svg)
+
+Редактируемый SVG: откройте файл в diagrams.net через File → Open from → Device. Ниже сохранена текстовая модель Mermaid.
+
 ```mermaid
 erDiagram
     USER ||--o| DRAFT : owns
